@@ -12,9 +12,9 @@
 
 ## 👨‍💻 About Me
 
-I'm a computer science undergraduate focused on distributed systems and backend engineering. I build AI agents and contribute bug fixes and regression tests upstream.
+I'm a computer science undergraduate focused on distributed systems and backend engineering. I build AI agents and contribute to upstream open-source projects.
 
-Backend Engineering Intern at a China Telecom-affiliated technology company.
+Previously, I worked as a backend engineering intern at a technology company affiliated with China Telecom.
 
 ---
 
