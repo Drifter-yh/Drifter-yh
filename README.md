@@ -22,20 +22,21 @@ Previously, I worked as a backend engineering intern at a technology company aff
 
 ### Merged
 
-- **[Apache RocketMQ #11501](https://github.com/apache/rocketmq/pull/11501)** — Prevented the file-copy utility from truncating the source when both paths point to the same file.
-- **[Apache Hudi #20971](https://github.com/apache/hudi/pull/20971)** — Resolved a Spark class-loading conflict by keeping Hudi's bundled `AvroUtils` from shadowing Spark's.
-- **[Alibaba Nacos #16099](https://github.com/alibaba/nacos/pull/16099)** — Passed request targets to auth plugins so they could distinguish endpoints with the same resource and action.
-- **[Alibaba Nacos #16098](https://github.com/alibaba/nacos/pull/16098)** — Corrected the lock authorization docs to reflect the gRPC handler's permission checks.
-- **[TaskbarLyrics #74](https://github.com/ANYNC/TaskbarLyrics/pull/74)** — Prevented embedded lyrics from obscuring Windows 11 taskbar controls when space was tight.
+- **[Alibaba Nacos #16101](https://github.com/alibaba/nacos/pull/16101)** — Added an API and Java SDK methods to check a single Skill's metadata and version without downloading its archive. ([Official documentation PR #1181](https://github.com/nacos-group/nacos-group.github.io/pull/1181))
+- **[Apache Hudi #20971](https://github.com/apache/hudi/pull/20971)** — Fixed a class-loading conflict by renaming Hudi's bundled `AvroUtils` to avoid shadowing Spark's class.
+- **[Apache ShardingSphere #40549](https://github.com/apache/shardingsphere/pull/40549)** — Fixed false positives in table metadata consistency checks by comparing metadata structurally and preserving composite index column order.
+- **[Alibaba Nacos #16099](https://github.com/alibaba/nacos/pull/16099)** — Passed HTTP and gRPC request targets to auth plugins so they could distinguish endpoints with the same resource and action.
+- **[Apache RocketMQ #11501](https://github.com/apache/rocketmq/pull/11501)** — Stopped the file-copy utility from truncating the source when both paths resolve to the same file, including through hard links.
+
+Also merged [Alibaba Canal #5631](https://github.com/alibaba/canal/pull/5631) (route refresh warnings) and [TaskbarLyrics #74](https://github.com/ANYNC/TaskbarLyrics/pull/74) (Windows 11 taskbar layout).
 
 ### Selected Ongoing Contributions
 
+- [Apache Pulsar #27781](https://github.com/apache/pulsar/pull/27781) (_Open · Approved_) — Recover transaction coordinators when a broker starts or acquires a namespace bundle.
 - [Apache Pulsar #27782](https://github.com/apache/pulsar/pull/27782) (_Open · Approved_) — Close the backing ledger when a factory-created read-only cursor closes.
-- [Apache Pulsar #27781](https://github.com/apache/pulsar/pull/27781) (_Open · Changes Requested_) — Recover transaction coordinators on broker startup and bundle acquisition.
-- [Alibaba Nacos #16101](https://github.com/alibaba/nacos/pull/16101) (_Open_) — Add a metadata-only API for querying a single Skill.
 - [Apache RocketMQ #11595](https://github.com/apache/rocketmq/pull/11595) (_Open_) — Prevent duplicate delivery of delayed messages by tracking completion per enqueue attempt.
 
-[View all my pull requests](https://github.com/pulls?q=is%3Apr+author%3ADrifter-yh)
+[View all my pull requests](https://github.com/search?q=is%3Apr+author%3ADrifter-yh&type=pullrequests)
 
 ---
 
@@ -45,19 +46,25 @@ Previously, I worked as a backend engineering intern at a technology company aff
 
 > High-concurrency ticketing and transaction system.
 
-TravelPilot handles concurrent ticket purchases with Redis caching and transactional inventory controls. It shards ticketing data and uses idempotent operations and reliable messaging to keep state consistent across services. Its AI agent prepares purchase proposals for users to confirm.
+TravelPilot reads Redis Hash snapshots in batches with Pipeline. An earlier checkout flow used Lua to pre-deduct cached stock. The current flow uses Redis Lua for admission and conditional MySQL updates for reservations. A transactional outbox, idempotent consumers, delayed closure, and refunds handle order and payment recovery. The agent uses allowlisted tools and requires user confirmation before executing a purchase proposal.
 
-In local load tests, Redis pipelining increased hot-cache throughput from 3.3k to 12.8k QPS and reduced P99 latency from 41 ms to 13 ms.
+In a local hot-cache A/B test with 10 candidate trains and 100 JMeter threads, median throughput rose from 3,310 to 12,802 queries/s and the median per-run P99 fell from 41 ms to 13 ms.
 
 `Spring Boot` · `Spring Cloud` · `Redis` · `MySQL` · `RocketMQ` · `ShardingSphere`
+
+[Architecture and benchmark](docs/travelpilot-architecture.md)
 
 ### RepoPilot
 
 > AI agent for developer collaboration on GitHub.
 
-RepoPilot coordinates work on GitHub issues and pull requests with LangGraph tool calling and multi-agent workflows. It grounds responses in repository evidence through retrieval-augmented generation (RAG) and manages context across steps. It saves execution state and records workflow traces so developers can review how a task ran. It integrates tools through the Model Context Protocol (MCP) and uses Ragas for evaluation.
+RepoPilot assigns issue, pull request, and CI investigations to specialist agents and saves workflow and task results. Repository-scoped keyword and vector search gathers evidence, which it reranks before using it in a response. A context budget compacts older tool results while retaining the state needed for later turns.
+
+Proposed GitHub writes go through ActionDraft review and execution logging. Fixed-case regressions check sources, tool use, and answers, with optional Ragas scoring.
 
 `Python` · `FastAPI` · `LangGraph` · `PostgreSQL` · `Milvus` · `MCP` · `Ragas`
+
+[Architecture and evaluation](docs/repopilot-architecture.md)
 
 ---
 
@@ -73,7 +80,7 @@ I maintain plugins for DeepSeek Harness, an open-source runtime for AI agents.
 
 ## 🧰 Tech Stack
 
-- **Languages** — Java · Go · Python
+- **Languages** — Java · Go · Python · TypeScript
 - **Backend & Distributed Systems** — Spring Boot · Spring Cloud · FastAPI · MySQL · PostgreSQL · Redis · RocketMQ · ShardingSphere
 - **AI Agent Engineering** — LangGraph · MCP · RAG · Tool Calling · Agent Harness · Evaluation
 - **Engineering Tools** — Linux · Docker · Git · Testing · CI/CD
