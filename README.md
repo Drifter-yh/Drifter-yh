@@ -24,7 +24,7 @@ Previously, I worked as a backend engineering intern at a technology company aff
 
 - **[Apache Hudi #20972](https://github.com/apache/hudi/pull/20972)** — Added Flink SQL `VECTOR_SEARCH` support for Hudi tables.
 - **[Apache Pulsar #27782](https://github.com/apache/pulsar/pull/27782)** — Closed the backing managed ledger when a factory-created read-only cursor closes, releasing its cached read handles.
-- **[Alibaba Nacos #16101](https://github.com/alibaba/nacos/pull/16101)** — Added an API and Java SDK methods to check a single Skill's metadata and version without downloading its archive. ([Official documentation PR #1181](https://github.com/nacos-group/nacos-group.github.io/pull/1181))
+- **[Alibaba Nacos #16101](https://github.com/alibaba/nacos/pull/16101)** — Added a metadata-only single-Skill API and Java SDK methods, enabling clients to inspect version metadata first and download the full Skill only when needed. ([Official documentation PR #1181](https://github.com/nacos-group/nacos-group.github.io/pull/1181))
 - **[Apache ShardingSphere #40549](https://github.com/apache/shardingsphere/pull/40549)** — Fixed false positives in table metadata consistency checks by comparing metadata structurally and preserving composite index column order.
 - **[Alibaba Nacos #16099](https://github.com/alibaba/nacos/pull/16099)** — Passed HTTP and gRPC request targets to auth plugins so they could distinguish endpoints with the same resource and action.
 - **[Apache Hudi #20971](https://github.com/apache/hudi/pull/20971)** — Fixed a class-loading conflict by renaming Hudi's bundled `AvroUtils` to avoid shadowing Spark's class.
