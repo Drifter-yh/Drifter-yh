@@ -22,19 +22,23 @@ Previously, I worked as a backend engineering intern at a technology company aff
 
 ### Merged
 
+- **[Apache Hudi #20972](https://github.com/apache/hudi/pull/20972)** — Added Flink SQL `VECTOR_SEARCH` support for Hudi tables.
+- **[Apache Pulsar #27782](https://github.com/apache/pulsar/pull/27782)** — Closed the backing managed ledger when a factory-created read-only cursor closes, releasing its cached read handles.
 - **[Alibaba Nacos #16101](https://github.com/alibaba/nacos/pull/16101)** — Added an API and Java SDK methods to check a single Skill's metadata and version without downloading its archive. ([Official documentation PR #1181](https://github.com/nacos-group/nacos-group.github.io/pull/1181))
-- **[Apache Hudi #20971](https://github.com/apache/hudi/pull/20971)** — Fixed a class-loading conflict by renaming Hudi's bundled `AvroUtils` to avoid shadowing Spark's class.
 - **[Apache ShardingSphere #40549](https://github.com/apache/shardingsphere/pull/40549)** — Fixed false positives in table metadata consistency checks by comparing metadata structurally and preserving composite index column order.
 - **[Alibaba Nacos #16099](https://github.com/alibaba/nacos/pull/16099)** — Passed HTTP and gRPC request targets to auth plugins so they could distinguish endpoints with the same resource and action.
+- **[Apache Hudi #20971](https://github.com/apache/hudi/pull/20971)** — Fixed a class-loading conflict by renaming Hudi's bundled `AvroUtils` to avoid shadowing Spark's class.
 - **[Apache RocketMQ #11501](https://github.com/apache/rocketmq/pull/11501)** — Stopped the file-copy utility from truncating the source when both paths resolve to the same file, including through hard links.
 
 Also merged [Alibaba Canal #5631](https://github.com/alibaba/canal/pull/5631) (route refresh warnings) and [TaskbarLyrics #74](https://github.com/ANYNC/TaskbarLyrics/pull/74) (Windows 11 taskbar layout).
 
 ### Selected Ongoing Contributions
 
-- [Apache Pulsar #27781](https://github.com/apache/pulsar/pull/27781) (_Open · Approved_) — Recover transaction coordinators when a broker starts or acquires a namespace bundle.
-- [Apache Pulsar #27782](https://github.com/apache/pulsar/pull/27782) (_Open · Approved_) — Close the backing ledger when a factory-created read-only cursor closes.
-- [Apache RocketMQ #11595](https://github.com/apache/rocketmq/pull/11595) (_Open_) — Prevent duplicate delivery of delayed messages by tracking completion per enqueue attempt.
+- [Apache Pulsar #27781](https://github.com/apache/pulsar/pull/27781) (_Open · Approved_) — Recover transaction coordinators on broker startup and namespace-bundle acquisition.
+- [Apache Dubbo #16428](https://github.com/apache/dubbo/pull/16428) (_Open_) — Add AOT support for Java-config `@Bean` definitions that return a `ReferenceBean`.
+- [Apache RocketMQ #11596](https://github.com/apache/rocketmq/pull/11596) (_Open_) — Replace per-offset point lookups with a bounded iterator scan for sequential ConsumeQueue reads.
+- [Apache RocketMQ #11650](https://github.com/apache/rocketmq/pull/11650) (_Open_) — Skip accelerated recovery when `messageIndexSafe` is enabled.
+- [Apache RocketMQ #11595](https://github.com/apache/rocketmq/pull/11595) (_Open_) — Prevent duplicate delivery of scheduled messages by tracking enqueue completion per attempt.
 
 [View all my pull requests](https://github.com/search?q=is%3Apr+author%3ADrifter-yh&type=pullrequests)
 
@@ -42,13 +46,15 @@ Also merged [Alibaba Canal #5631](https://github.com/alibaba/canal/pull/5631) (r
 
 ## 🚀 What I'm Building
 
+_Both projects are independent, with private repositories; the linked notes cover their architecture at a high level._
+
 ### TravelPilot
 
-> High-concurrency ticketing and transaction system.
+> High-concurrency ticketing and transaction system with a controlled AI-assisted booking workflow.
 
-TravelPilot reads Redis Hash snapshots in batches with Pipeline. An earlier checkout flow used Lua to pre-deduct cached stock. The current flow uses Redis Lua for admission and conditional MySQL updates for reservations. A transactional outbox, idempotent consumers, delayed closure, and refunds handle order and payment recovery. The agent uses allowlisted tools and requires user confirmation before executing a purchase proposal.
+TravelPilot separates availability queries from transactional reservations, keeping read-heavy search on a cached path while reservations go through the booking transaction path. Reservations stay consistent under concurrent booking requests, and asynchronous order processing handles the order lifecycle and recovery from interrupted flows. Its AI assistant prepares booking proposals, and a proposal only executes after the user explicitly confirms it.
 
-In a local hot-cache A/B test with 10 candidate trains and 100 JMeter threads, median throughput rose from 3,310 to 12,802 queries/s and the median per-run P99 fell from 41 ms to 13 ms.
+In a local hot-cache benchmark (10 candidate trains, 100 JMeter threads), median throughput rose from 3,310 to 12,802 queries/s and median per-run P99 latency fell from 41 ms to 13 ms. These are local benchmark results, not production metrics.
 
 `Spring Boot` · `Spring Cloud` · `Redis` · `MySQL` · `RocketMQ` · `ShardingSphere`
 
@@ -56,11 +62,9 @@ In a local hot-cache A/B test with 10 candidate trains and 100 JMeter threads, m
 
 ### RepoPilot
 
-> AI agent for developer collaboration on GitHub.
+> AI agent platform for GitHub engineering collaboration.
 
-RepoPilot assigns issue, pull request, and CI investigations to specialist agents and saves workflow and task results. Repository-scoped keyword and vector search gathers evidence, which it reranks before using it in a response. A context budget compacts older tool results while retaining the state needed for later turns.
-
-Proposed GitHub writes go through ActionDraft review and execution logging. Fixed-case regressions check sources, tool use, and answers, with optional Ragas scoring.
+RepoPilot runs multi-agent investigations across issues, pull requests, and CI, gathering evidence scoped to the selected repository. Workflow execution is traceable, so findings and proposed changes stay tied to the steps that produced them. Proposed GitHub changes go through human review before execution, and fixed-case regression evaluation checks evidence, tool use, and answer quality.
 
 `Python` · `FastAPI` · `LangGraph` · `PostgreSQL` · `Milvus` · `MCP` · `Ragas`
 
@@ -72,15 +76,16 @@ Proposed GitHub writes go through ActionDraft review and execution logging. Fixe
 
 I maintain plugins for DeepSeek Harness, an open-source runtime for AI agents.
 
-- **[dsh-tool-policy](https://github.com/Drifter-yh/dsh-tool-policy)** — Controls tool access with configurable `allow`, `ask`, and `deny` rules and a default-deny policy. ([npm](https://www.npmjs.com/package/@drifter-yh/dsh-tool-policy))
-- **[dsh-think-summary](https://github.com/Drifter-yh/dsh-think-summary)** — Turns long reasoning steps into short progress summaries and keeps the original text available on demand. ([npm](https://www.npmjs.com/package/@drifter-yh/dsh-think-summary))
-- **[dsh-turn-badge](https://github.com/Drifter-yh/dsh-turn-badge)** — Shows native desktop notifications, an app icon badge, and a window title indicator when an agent turn ends. ([npm](https://www.npmjs.com/package/dsh-turn-badge))
+- **[dsh-session-bridge](https://github.com/Drifter-yh/dsh-session-bridge)** — Lets one Session delegate tasks to other Sessions and read their results back.
+- **[dsh-tool-policy](https://github.com/Drifter-yh/dsh-tool-policy)** — Applies per-tool-call `allow`, `ask`, and `deny` decisions on top of a default-deny policy, complementing Harness sandboxing and approval. ([npm](https://www.npmjs.com/package/@drifter-yh/dsh-tool-policy))
+- **[dsh-think-summary](https://github.com/Drifter-yh/dsh-think-summary)** — Condenses long reasoning steps into short progress summaries while keeping the original reasoning available on demand. ([npm](https://www.npmjs.com/package/@drifter-yh/dsh-think-summary))
+- **[dsh-turn-badge](https://github.com/Drifter-yh/dsh-turn-badge)** — Delivers native notifications, an application badge, and a turn-completion indicator when an agent turn ends. ([npm](https://www.npmjs.com/package/dsh-turn-badge))
 
 ---
 
 ## 🧰 Tech Stack
 
-- **Languages** — Java · Go · Python · TypeScript
-- **Backend & Distributed Systems** — Spring Boot · Spring Cloud · FastAPI · MySQL · PostgreSQL · Redis · RocketMQ · ShardingSphere
+- **Languages** — Go · Python · Java · TypeScript
+- **Backend & Distributed Systems** — FastAPI · PostgreSQL · Redis · MySQL · RocketMQ · Spring Boot · ShardingSphere
 - **AI Agent Engineering** — LangGraph · MCP · RAG · Tool Calling · Agent Harness · Evaluation
 - **Engineering Tools** — Linux · Docker · Git · Testing · CI/CD
